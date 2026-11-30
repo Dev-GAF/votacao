@@ -1,0 +1,45 @@
+SISTEMA DE VOTACAO ELETRONICA - PROJETO ACADEMICO
+
+INSTALACAO
+1. Instale e inicie o XAMPP (Apache e MySQL).
+2. Copie a pasta votacao para C:\xampp\htdocs\votacao.
+3. Abra http://localhost/phpmyadmin e importe o arquivo banco.sql.
+   ATENCAO: o banco.sql apaga e recria o banco votacao. Uma nova importacao apaga os dados existentes.
+4. Confira includes/conexao.php. O padrao do XAMPP e usuario root com senha vazia.
+5. Abra http://localhost/votacao/login.php.
+
+LOGINS DO BANCO DE TESTE
+Administrador: admin@votacao.edu / admin123
+Eleitores: aluno1@teste.com ate aluno9@teste.com / aluno123
+As senhas iniciais em texto puro sao convertidas para password_hash no primeiro login.
+Novos usuarios ja sao cadastrados com senha protegida.
+
+CENARIOS DE TESTE
+Eleicao 1: ENCERRADA, com votos para testar o boletim.
+Eleicao 2: ABERTA, com dois comparecimentos ja registrados.
+Eleicao 3: PREPARACAO, sem zeresima emitida.
+
+FLUXO DO ADMINISTRADOR
+1. Entre com a conta de administrador.
+2. Cadastre ou consulte usuarios.
+3. Cadastre uma eleicao.
+4. Entre em Candidatos e cadastre pelo menos dois candidatos.
+5. Opcionalmente envie uma foto JPG, PNG ou WEBP de ate 2 MB.
+6. Emita a zeresima apta.
+7. Inicie a votacao.
+8. Depois dos votos, encerre a eleicao e consulte o boletim.
+
+FLUXO DO ELEITOR
+1. Entre com uma conta de eleitor.
+2. Escolha uma eleicao aberta.
+3. Digite o numero de um candidato e confirme.
+4. Para voto em branco, use o botao BRANCO.
+5. Um numero que nao pertence a um candidato daquela eleicao e registrado como voto nulo.
+6. O sistema bloqueia um segundo voto do mesmo eleitor na mesma eleicao.
+
+OBSERVACOES
+- A tabela votos nao possui usuario_id. Isso ajuda a preservar o sigilo do voto.
+- A tabela comparecimentos registra quem compareceu, sem indicar em quem votou.
+- O registro do comparecimento e do voto ocorre dentro de uma transacao.
+- O arquivo assets/urna.js deve ser mantido exatamente como foi fornecido pelo professor. Se este projeto estiver usando uma versao de exemplo, substitua pelo arquivo original do professor sem altera-lo.
+- O sistema e demonstrativo e nao deve ser usado em eleicoes reais.
