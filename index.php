@@ -11,4 +11,5 @@ if ($_SESSION['perfil'] === 'ADMIN') {
 } else {
     header('Location: eleicoes_abertas.php');
 }
+
 exit;
