@@ -2,20 +2,23 @@
 require_once __DIR__ . '/../includes/funcoes.php';
 exigirAdministrador();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') 
+{
     $acao = $_POST['acao'] ?? '';
     $eleicaoId = (int) ($_POST['eleicao_id'] ?? 0);
 
-    try {
-        if ($acao === 'salvar') {
+    try 
+    {
+        if ($acao === 'salvar') 
+        {
             $titulo = trim($_POST['titulo'] ?? '');
             $cargo = trim($_POST['cargo'] ?? '');
 
-            if ($titulo === '' || $cargo === '') {
+            if ($titulo === '' || $cargo === '') 
                 throw new Exception('Preencha o título e o cargo da eleição.');
-            }
 
-            if ($eleicaoId > 0) {
+            if ($eleicaoId > 0) 
+            {
                 $atualizarEleicao = $conexao->prepare(
                     "UPDATE eleicoes
                      SET titulo = ?, cargo = ?
@@ -31,10 +34,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $verificarEleicao->execute();
                 $eleicaoEncontrada = $verificarEleicao->get_result()->fetch_assoc();
 
-                if (!$eleicaoEncontrada || $eleicaoEncontrada['situacao'] !== 'PREPARACAO') {
+                if (!$eleicaoEncontrada || $eleicaoEncontrada['situacao'] !== 'PREPARACAO') 
                     throw new Exception('Somente eleições em preparação podem ser alteradas.');
-                }
-            } else {
+
+            } 
+            else 
+            {
                 $inserirEleicao = $conexao->prepare(
                     "INSERT INTO eleicoes (titulo, cargo, situacao)
                      VALUES (?, ?, 'PREPARACAO')"
@@ -44,19 +49,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             salvarMensagem('Eleição salva com sucesso.');
-        } elseif ($acao === 'excluir') {
+        } 
+        elseif ($acao === 'excluir') 
+        {
             $excluirEleicao = $conexao->prepare(
                 "DELETE FROM eleicoes WHERE id = ? AND situacao = 'PREPARACAO'"
             );
             $excluirEleicao->bind_param('i', $eleicaoId);
             $excluirEleicao->execute();
 
-            if ($excluirEleicao->affected_rows === 0) {
+            if ($excluirEleicao->affected_rows === 0) 
                 throw new Exception('Somente eleições em preparação podem ser excluídas.');
-            }
 
             salvarMensagem('Eleição excluída com sucesso.');
-        } elseif ($acao === 'iniciar') {
+        } 
+        elseif ($acao === 'iniciar') 
+        {
             $consultaEleicao = $conexao->prepare(
                 'SELECT situacao, zeresima_em FROM eleicoes WHERE id = ?'
             );
@@ -90,7 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $existemVotos ||
                 $existemComparecimentos ||
                 $quantidadeCandidatos < 2
-            ) {
+            ) 
+            {
                 throw new Exception(
                     'Para iniciar, a eleição precisa estar em preparação, ter zerésima emitida, nenhum voto ou comparecimento e pelo menos dois candidatos.'
                 );
@@ -105,7 +114,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $iniciarEleicao->execute();
 
             salvarMensagem('Votação iniciada.');
-        } elseif ($acao === 'encerrar') {
+        } 
+        elseif ($acao === 'encerrar') 
+        {
             $encerrarEleicao = $conexao->prepare(
                 "UPDATE eleicoes
                  SET situacao = 'ENCERRADA', encerrada_em = NOW()
@@ -114,13 +125,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $encerrarEleicao->bind_param('i', $eleicaoId);
             $encerrarEleicao->execute();
 
-            if ($encerrarEleicao->affected_rows === 0) {
+            if ($encerrarEleicao->affected_rows === 0) 
                 throw new Exception('Não foi possível encerrar esta eleição. Verifique a situação atual.');
-            }
 
             salvarMensagem('Votação encerrada. O boletim já está disponível.');
         }
-    } catch (Throwable $erro) {
+    } 
+    catch (Throwable $erro) 
+    {
         salvarMensagem($erro->getMessage(), 'erro');
     }
 
@@ -130,7 +142,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $eleicaoEmEdicao = null;
 
-if (isset($_GET['editar'])) {
+if (isset($_GET['editar'])) 
+{
     $eleicaoId = (int) $_GET['editar'];
     $consultaEleicao = $conexao->prepare(
         "SELECT id, titulo, cargo FROM eleicoes
@@ -147,74 +160,86 @@ $listaEleicoes = $conexao->query(
 
 iniciarPagina('Gerenciar eleições');
 ?>
-<h1>Gerenciar eleições</h1>
-<?php exibirMensagem(); ?>
 
-<section class="card">
-    <h2><?= $eleicaoEmEdicao ? 'Editar eleição' : 'Cadastrar eleição' ?></h2>
-    <form method="post" action="eleicoes.php">
-        <input type="hidden" name="acao" value="salvar">
-        <input type="hidden" name="eleicao_id" value="<?= (int) ($eleicaoEmEdicao['id'] ?? 0) ?>">
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eleições</title>
+</head>
+<body>
+    <h1>Gerenciar eleições</h1>
+    <?php exibirMensagem(); ?>
 
-        <label for="titulo">Título da eleição</label>
-        <input type="text" id="titulo" name="titulo" required value="<?= escapar($eleicaoEmEdicao['titulo'] ?? '') ?>">
+    <section class="card">
+        <h2><?= $eleicaoEmEdicao ? 'Editar eleição' : 'Cadastrar eleição' ?></h2>
+        <form method="post" action="eleicoes.php">
+            <input type="hidden" name="acao" value="salvar">
+            <input type="hidden" name="eleicao_id" value="<?= (int) ($eleicaoEmEdicao['id'] ?? 0) ?>">
 
-        <label for="cargo">Cargo em disputa</label>
-        <input type="text" id="cargo" name="cargo" required value="<?= escapar($eleicaoEmEdicao['cargo'] ?? '') ?>">
+            <label for="titulo">Título da eleição</label>
+            <input type="text" id="titulo" name="titulo" required value="<?= escapar($eleicaoEmEdicao['titulo'] ?? '') ?>">
 
-        <button type="submit">Salvar eleição</button>
-        <?php if ($eleicaoEmEdicao): ?>
-            <a class="btn" href="eleicoes.php">Cancelar edição</a>
-        <?php endif; ?>
-    </form>
-</section>
+            <label for="cargo">Cargo em disputa</label>
+            <input type="text" id="cargo" name="cargo" required value="<?= escapar($eleicaoEmEdicao['cargo'] ?? '') ?>">
 
-<section class="card wrap">
-    <h2>Eleições cadastradas</h2>
-    <table>
-        <tr>
-            <th>Eleição</th>
-            <th>Situação</th>
-            <th>Ações</th>
-        </tr>
-        <?php foreach ($listaEleicoes as $eleicao): ?>
+            <button type="submit">Salvar eleição</button>
+            <?php if ($eleicaoEmEdicao): ?>
+                <a class="btn" href="eleicoes.php">Cancelar edição</a>
+            <?php endif; ?>
+        </form>
+    </section>
+
+    <section class="card wrap">
+        <h2>Eleições cadastradas</h2>
+        <table>
             <tr>
-                <td>
-                    <strong><?= escapar($eleicao['titulo']) ?></strong><br>
-                    <?= escapar($eleicao['cargo']) ?>
-                </td>
-                <td><?= escapar($eleicao['situacao']) ?></td>
-                <td>
-                    <?php if ($eleicao['situacao'] === 'PREPARACAO'): ?>
-                        <a href="?editar=<?= (int) $eleicao['id'] ?>">Editar</a> |
-                        <a href="candidatos.php?eleicao_id=<?= (int) $eleicao['id'] ?>">Candidatos</a> |
-                        <a href="../zeresima.php?eleicao_id=<?= (int) $eleicao['id'] ?>">Zerésima</a>
-
-                        <form class="inline" method="post" action="eleicoes.php">
-                            <input type="hidden" name="acao" value="iniciar">
-                            <input type="hidden" name="eleicao_id" value="<?= (int) $eleicao['id'] ?>">
-                            <button class="green" type="submit">Iniciar votação</button>
-                        </form>
-
-                        <form class="inline" method="post" action="eleicoes.php" onsubmit="return confirm('Deseja excluir esta eleição?');">
-                            <input type="hidden" name="acao" value="excluir">
-                            <input type="hidden" name="eleicao_id" value="<?= (int) $eleicao['id'] ?>">
-                            <button class="danger" type="submit">Excluir</button>
-                        </form>
-                    <?php elseif ($eleicao['situacao'] === 'ABERTA'): ?>
-                        <form method="post" action="eleicoes.php" onsubmit="return confirm('Deseja encerrar a votação?');">
-                            <input type="hidden" name="acao" value="encerrar">
-                            <input type="hidden" name="eleicao_id" value="<?= (int) $eleicao['id'] ?>">
-                            <button class="danger" type="submit">Encerrar votação</button>
-                        </form>
-                    <?php else: ?>
-                        <a href="../resultado.php?eleicao_id=<?= (int) $eleicao['id'] ?>">Ver boletim</a>
-                    <?php endif; ?>
-                </td>
+                <th>Eleição</th>
+                <th>Situação</th>
+                <th>Ações</th>
             </tr>
-        <?php endforeach; ?>
-    </table>
-</section>
+            <?php foreach ($listaEleicoes as $eleicao): ?>
+                <tr>
+                    <td>
+                        <strong><?= escapar($eleicao['titulo']) ?></strong><br>
+                        <?= escapar($eleicao['cargo']) ?>
+                    </td>
+                    <td><?= escapar($eleicao['situacao']) ?></td>
+                    <td>
+                        <?php if ($eleicao['situacao'] === 'PREPARACAO'): ?>
+                            <a href="?editar=<?= (int) $eleicao['id'] ?>">Editar</a> |
+                            <a href="candidatos.php?eleicao_id=<?= (int) $eleicao['id'] ?>">Candidatos</a> |
+                            <a href="../zeresima.php?eleicao_id=<?= (int) $eleicao['id'] ?>">Zerésima</a>
 
-<a href="index.php">Voltar ao painel</a>
-<?php finalizarPagina(); ?>
+                            <form class="inline" method="post" action="eleicoes.php">
+                                <input type="hidden" name="acao" value="iniciar">
+                                <input type="hidden" name="eleicao_id" value="<?= (int) $eleicao['id'] ?>">
+                                <button class="green" type="submit">Iniciar votação</button>
+                            </form>
+
+                            <form class="inline" method="post" action="eleicoes.php" onsubmit="return confirm('Deseja excluir esta eleição?');">
+                                <input type="hidden" name="acao" value="excluir">
+                                <input type="hidden" name="eleicao_id" value="<?= (int) $eleicao['id'] ?>">
+                                <button class="danger" type="submit">Excluir</button>
+                            </form>
+                        <?php elseif ($eleicao['situacao'] === 'ABERTA'): ?>
+                            <form method="post" action="eleicoes.php" onsubmit="return confirm('Deseja encerrar a votação?');">
+                                <input type="hidden" name="acao" value="encerrar">
+                                <input type="hidden" name="eleicao_id" value="<?= (int) $eleicao['id'] ?>">
+                                <button class="danger" type="submit">Encerrar votação</button>
+                            </form>
+                        <?php else: ?>
+                            <a href="../resultado.php?eleicao_id=<?= (int) $eleicao['id'] ?>">Ver boletim</a>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+    </section>
+
+    <a href="index.php">Voltar ao painel</a>
+    <?php finalizarPagina(); ?>
+</body>
+</html>
+

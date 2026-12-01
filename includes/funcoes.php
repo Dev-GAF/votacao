@@ -1,9 +1,8 @@
 <?php
 
 // Inicia a sessão para controlar o acesso dos usuários.
-if (session_status() !== PHP_SESSION_ACTIVE) {
+if (session_status() !== PHP_SESSION_ACTIVE) 
     session_start();
-}
 
 // Disponibiliza a conexão com o banco de dados.
 require_once __DIR__ . '/conexao.php';
@@ -15,7 +14,8 @@ require_once __DIR__ . '/conexao.php';
 
 function exigirLogin(): void
 {
-    if (!isset($_SESSION['usuario_id'])) {
+    if (!isset($_SESSION['usuario_id'])) 
+    {
         header('Location: /votacao/login.php');
         exit;
     }
@@ -25,7 +25,8 @@ function exigirAdministrador(): void
 {
     exigirLogin();
 
-    if ($_SESSION['perfil'] !== 'ADMIN') {
+    if ($_SESSION['perfil'] !== 'ADMIN') 
+    {
         header('Location: /votacao/login.php');
         exit;
     }
@@ -35,7 +36,8 @@ function exigirEleitor(): void
 {
     exigirLogin();
 
-    if ($_SESSION['perfil'] !== 'ELEITOR') {
+    if ($_SESSION['perfil'] !== 'ELEITOR') 
+    {
         header('Location: /votacao/admin/index.php');
         exit;
     }
@@ -56,9 +58,8 @@ function salvarMensagem(string $mensagem, string $tipo = 'ok'): void
 
 function exibirMensagem(): void
 {
-    if (!isset($_SESSION['mensagem'])) {
+    if (!isset($_SESSION['mensagem'])) 
         return;
-    }
 
     $mensagem = $_SESSION['mensagem'];
 
@@ -104,7 +105,8 @@ function iniciarPagina(string $titulo): void
     echo '<b>Sistema de Votação Eletrônica</b>';
     echo '<nav>';
 
-    if (isset($_SESSION['usuario_id'])) {
+    if (isset($_SESSION['usuario_id'])) 
+    {
         echo escapar($_SESSION['nome']);
         echo ' · ';
         echo '<a href="/votacao/logout.php">Sair</a>';
@@ -129,9 +131,8 @@ function finalizarPagina(): void
 
 function formatarDataBrasileira($data): string
 {
-    if (!$data) {
+    if (!$data) 
         return '—';
-    }
 
     return date('d/m/Y H:i', strtotime($data));
 }

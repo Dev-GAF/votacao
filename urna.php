@@ -5,9 +5,7 @@ exigirEleitor();
 $eleicaoId = (int) ($_GET['eleicao_id'] ?? 0);
 $usuarioId = (int) $_SESSION['usuario_id'];
 
-$consultaEleicao = $conexao->prepare(
-    'SELECT id, titulo, cargo, situacao FROM eleicoes WHERE id = ?'
-);
+$consultaEleicao = $conexao->prepare('SELECT id, titulo, cargo, situacao FROM eleicoes WHERE id = ?');
 $consultaEleicao->bind_param('i', $eleicaoId);
 $consultaEleicao->execute();
 $eleicao = $consultaEleicao->get_result()->fetch_assoc();
@@ -16,21 +14,23 @@ $tela = 'votacao';
 $aviso = '';
 $listaCandidatos = [];
 
-if (!$eleicao || $eleicao['situacao'] !== 'ABERTA') {
+if (!$eleicao || $eleicao['situacao'] !== 'ABERTA') 
+{
     $eleicao = null;
     $tela = 'aviso';
     $aviso = 'Esta eleição não está disponível para votação.';
-} else {
-    $consultaComparecimento = $conexao->prepare(
-        'SELECT id FROM comparecimentos WHERE eleicao_id = ? AND usuario_id = ?'
-    );
+} 
+else 
+{
+    $consultaComparecimento = $conexao->prepare('SELECT id FROM comparecimentos WHERE eleicao_id = ? AND usuario_id = ?');
     $consultaComparecimento->bind_param('ii', $eleicaoId, $usuarioId);
     $consultaComparecimento->execute();
     $eleitorJaVotou = $consultaComparecimento->get_result()->fetch_assoc();
 
-    if (isset($_GET['registrado']) && $eleitorJaVotou) {
+    if (isset($_GET['registrado']) && $eleitorJaVotou) 
         $tela = 'fim';
-    } elseif ($eleitorJaVotou) {
+    elseif ($eleitorJaVotou) 
+    {
         $tela = 'aviso';
         $aviso = 'Você já votou nesta eleição.';
     }
@@ -47,17 +47,16 @@ if (!$eleicao || $eleicao['situacao'] !== 'ABERTA') {
 
     // A urna recebe uma imagem padrão quando o candidato não possui foto.
     foreach ($listaCandidatos as &$candidato) {
-        if (empty($candidato['foto'])) {
+        if (empty($candidato['foto'])) 
             $candidato['foto'] = 'assets/silhueta.svg';
-        }
     }
     unset($candidato);
 }
 
 $dadosEleicao = $eleicao;
 $dadosCandidatos = $listaCandidatos;
-
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>

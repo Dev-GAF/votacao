@@ -1,13 +1,13 @@
 <?php
-if (session_status() !== PHP_SESSION_ACTIVE) {
+if (session_status() !== PHP_SESSION_ACTIVE) 
     session_start();
-}
 
 // Limpa os dados da sessão.
 $_SESSION = [];
 
 // Remove também o cookie da sessão do navegador.
-if (ini_get('session.use_cookies')) {
+if (ini_get('session.use_cookies')) 
+{
     $configuracaoCookie = session_get_cookie_params();
 
     setcookie(
